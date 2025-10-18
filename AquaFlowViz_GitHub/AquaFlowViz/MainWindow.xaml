@@ -1,0 +1,111 @@
+<Window x:Class="AquaFlowViz.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:AquaFlowViz.ViewModels"
+        xmlns:local="clr-namespace:AquaFlowViz"
+        mc:Ignorable="d"
+        Title="AquaFlowViz — Схема фильтрации питьевой воды" Height="820" Width="1320" Background="White">
+    <Window.Resources>
+        <local:NullToVisibility x:Key="NullToVisibility"/>
+        <local:BoolToVisibility x:Key="BoolToVisibility"/>
+        <local:KindToBrush x:Key="KindToBrush"/>
+    </Window.Resources>
+    <Window.DataContext>
+        <vm:PlantVM/>
+    </Window.DataContext>
+
+    <DockPanel>
+        <ToolBar DockPanel.Dock="Top">
+            <Button Content="–" Width="28" Click="ZoomOut_Click"/>
+            <Button Content="100%" Width="56" Click="ZoomReset_Click"/>
+            <Button Content="+" Width="28" Click="ZoomIn_Click"/>
+            <Separator/>
+            <TextBlock Text="Легенда:" Margin="6,0,0,0"/>
+            <Rectangle Width="18" Height="10" Fill="{StaticResource FlowMain}" Margin="6,0,4,0"/><TextBlock Text="Поток"/>
+            <Rectangle Width="18" Height="10" Fill="{StaticResource FlowPermeate}" Margin="12,0,4,0"/><TextBlock Text="Пермеат"/>
+            <Rectangle Width="18" Height="10" Fill="{StaticResource FlowConcentrate}" Margin="12,0,4,0"/><TextBlock Text="Концентрат"/>
+            <Rectangle Width="18" Height="10" Fill="{StaticResource FlowDrain}" Margin="12,0,4,0"/><TextBlock Text="Дренаж"/>
+            <Separator/>
+            <Button Content="Обновить" Click="Reload_Click"/>
+        </ToolBar>
+
+        <Border DockPanel.Dock="Right" Width="360" Padding="12" Background="#FAFAFA" BorderBrush="#DDDDDD" BorderThickness="1">
+            <StackPanel>
+                <TextBlock Text="Детали узла" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+                <ContentPresenter Content="{Binding Selected}" Visibility="{Binding Selected, Converter={StaticResource NullToVisibility}}">
+                    <ContentPresenter.ContentTemplate>
+                        <DataTemplate DataType="{x:Type vm:NodeVM}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Component.Id}" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding Component.Name}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                <TextBlock Text="{Binding Component.Type}" Foreground="Gray" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding Component.Details}" TextWrapping="Wrap"/>
+                                <Separator Margin="0,8,0,8"/>
+                                <TextBlock Text="{Binding Component.Service, StringFormat=Обслуживание: {0}}" TextWrapping="Wrap"
+                                           Visibility="{Binding Component.Service, Converter={StaticResource NullToVisibility}}"/>
+                                <TextBlock Text="{Binding Component.Notes, StringFormat=Примечания: {0}}" TextWrapping="Wrap"
+                                           Visibility="{Binding Component.Notes, Converter={StaticResource NullToVisibility}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ContentPresenter.ContentTemplate>
+                </ContentPresenter>
+                <TextBlock Text="Выберите узел на схеме…" Foreground="Gray"
+                           Visibility="{Binding Selected, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}"/>
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.LayoutTransform>
+                        <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/>
+                    </Grid.LayoutTransform>
+                    <Canvas Margin="24">
+                        <!-- Edges -->
+                        <ItemsControl ItemsSource="{Binding Edges}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:EdgeVM}">
+                                    <Path StrokeThickness="2" Stroke="{Binding Kind, Converter={StaticResource KindToBrush}}">
+                                        <Path.Data>
+                                            <LineGeometry StartPoint="{Binding From.Position}" EndPoint="{Binding To.Position}"/>
+                                        </Path.Data>
+                                    </Path>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- Nodes -->
+                        <ItemsControl ItemsSource="{Binding Nodes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding Position.X}"/>
+                                    <Setter Property="Canvas.Top" Value="{Binding Position.Y}"/>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:NodeVM}">
+                                    <Border Style="{StaticResource NodeBorderStyle}">
+                                        <StackPanel MouseLeftButtonUp="Node_Click">
+                                            <TextBlock Text="{Binding Component.Id}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Component.Name}" Width="240" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Component.Type}" Foreground="Gray" FontSize="11"/>
+                                            <TextBlock Text="Дренаж" Foreground="#888" FontSize="11"
+                                                       Visibility="{Binding Component.HasDrain, Converter={StaticResource BoolToVisibility}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Canvas>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

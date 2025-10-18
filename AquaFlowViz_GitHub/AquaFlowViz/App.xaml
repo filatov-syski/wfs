@@ -1,0 +1,18 @@
+<Application x:Class="AquaFlowViz.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="FlowMain" Color="#1E90FF"/>
+        <SolidColorBrush x:Key="FlowPermeate" Color="#3CB371"/>
+        <SolidColorBrush x:Key="FlowConcentrate" Color="#FF8C00"/>
+        <SolidColorBrush x:Key="FlowDrain" Color="#CD5C5C"/>
+        <Style x:Key="NodeBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Background" Value="#11FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#66000000"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Application.Resources>
+</Application>
